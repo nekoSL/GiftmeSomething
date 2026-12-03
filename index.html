@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A little corner of the internet for really good gifts. Meet Gift Me Something."
+    />
+    <meta name="theme-color" content="#f8f6f0" />
+    <title>Gift Me Something — a little something for someone</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="announcement">
+      <svg class="light-mode-tree" viewBox="0 0 32 40" aria-hidden="true" focusable="false">
+        <path d="m16 1 1.5 3.7 4 .3-3 2.5 1 3.8-3.5-2.1-3.5 2.1 1-3.8-3-2.5 4-.3L16 1Z" fill="#e7ad45" />
+        <path d="m14 9-5 8h3l-6 8h4l-7 9h12v5h4v-5h12l-7-9h4l-6-8h3l-5-8-3 3-3-3Z" fill="#477a52" />
+        <path d="M14 34h4v5h-4z" fill="#966344" />
+        <circle cx="12" cy="21" r="1.5" fill="#e9754d" />
+        <circle cx="21" cy="27" r="1.5" fill="#e7ad45" />
+        <circle cx="13" cy="31" r="1.5" fill="#e6f0d7" />
+      </svg>
+      <span class="holiday-lights" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <span class="announcement-message">
+        A little something, delivered with love <span aria-hidden="true">✳</span> Free shipping on
+        orders at ₱500 or more
+      </span>
+    </div>
+
+    <header class="site-header">
+      <a class="wordmark" href="#shop" aria-label="Gift Me Something home">
+        <span class="wordmark-icon" aria-hidden="true">g<span>✳</span></span>
+        <span>gift me<br />something</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link is-active" href="#shop" data-page-link="shop">The shop</a>
+        <a class="nav-link" href="#about" data-page-link="about">Our little story</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark mode</span>
+        </button>
+        <button class="bag-button" type="button" aria-label="Shopping bag, 0 items">
+          Your bag <span class="bag-count" aria-live="polite">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="sparkle-overlay" aria-hidden="true">
+      <i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i><i>✧</i>
+      <i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i><i>✧</i>
+    </div>
+    <div class="wishing-stars" role="group" aria-label="Wishing stars">
+      <button class="wish-star" type="button" aria-label="Make a wish">✦</button>
+      <button class="wish-star" type="button" aria-label="Make a wish">✦</button>
+      <button class="wish-star" type="button" aria-label="Make a wish">✦</button>
+    </div>
+    <div class="cursor-trail" aria-hidden="true"></div>
+
+    <main>
+      <div class="tree-scatter" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <section class="shop-page" data-page="shop">
+        <section class="hero" aria-labelledby="hero-title">
+          <svg class="winter-landscape" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <path d="m0 153 145-88 118 72L421 31l169 134 153-96 161 97L1080 40l166 126 116-72 78 46v60H0Z" fill="#dce9e7" />
+            <path d="m421 31 48 41-28-13-24 22-25-18-35 22Zm659 9 44 43-28-18-20 21-27-19-26 20Z" fill="#fdfcf5" opacity=".9" />
+            <path d="M0 171 170 113l133 58 163-47 166 48 183-62 161 62 164-53 145 53 155-53v81H0Z" fill="#c6d9d4" opacity=".8" />
+            <defs>
+              <g id="forest-pine">
+                <path d="M23 0 16 15h5L9 29h8L3 45h13L0 63h46L30 45h13L29 29h8L25 15h5Z" />
+                <path d="M20 63h6v12h-6z" fill="#966344" />
+              </g>
+            </defs>
+            <g fill="#587765" opacity=".76">
+              <use href="#forest-pine" transform="translate(5 119) scale(.8)" />
+              <use href="#forest-pine" transform="translate(71 101) scale(1.05)" />
+              <use href="#forest-pine" transform="translate(154 130) scale(.72)" />
+              <use href="#forest-pine" transform="translate(220 91) scale(1.2)" />
+              <use href="#forest-pine" transform="translate(314 120) scale(.9)" />
+              <use href="#forest-pine" transform="translate(393 100) scale(1.08)" />
+              <use href="#forest-pine" transform="translate(484 126) scale(.8)" />
+              <use href="#forest-pine" transform="translate(558 92) scale(1.18)" />
+              <use href="#forest-pine" transform="translate(650 119) scale(.9)" />
+              <use href="#forest-pine" transform="translate(731 99) scale(1.12)" />
+              <use href="#forest-pine" transform="translate(823 128) scale(.78)" />
+              <use href="#forest-pine" transform="translate(900 94) scale(1.16)" />
+              <use href="#forest-pine" transform="translate(993 120) scale(.9)" />
+              <use href="#forest-pine" transform="translate(1072 91) scale(1.2)" />
+              <use href="#forest-pine" transform="translate(1167 125) scale(.8)" />
+              <use href="#forest-pine" transform="translate(1240 102) scale(1.08)" />
+              <use href="#forest-pine" transform="translate(1330 116) scale(.92)" />
+              <use href="#forest-pine" transform="translate(1390 94) scale(1.16)" />
+            </g>
+          </svg>
+          <div class="hero-copy">
+            <p class="eyebrow"><span aria-hidden="true">✳</span> GOOD THINGS, GIFT WRAPPED</p>
+            <h1 id="hero-title">A little something<br />for <span>someone.</span></h1>
+            <p class="hero-description">
+              For the big days, the little days, and the “just because I thought of you” days.
+              Find a gift that feels like you.
+            </p>
+            <a class="button button-dark" href="#our-picks">
+              Find your something <span aria-hidden="true">↗</span>
+            </a>
+            <div class="hero-note">
+              <span class="note-avatars" aria-hidden="true"><i>☺</i><i>✿</i><i>♡</i></span>
+              <span>Picked with love, always.</span>
+            </div>
+          </div>
+          <div class="hero-art" role="img" aria-label="A thoughtfully wrapped gift in a sunny room">
+            <div class="sun-disc"></div>
+            <div class="hero-stem stem-one"></div>
+            <div class="hero-stem stem-two"></div>
+            <div class="hero-leaf leaf-one"></div>
+            <div class="hero-leaf leaf-two"></div>
+            <div class="hero-vase"></div>
+            <div class="hero-present">
+              <div class="present-ribbon"></div>
+              <div class="present-bow"></div>
+              <div class="present-tag">for<br />you <span>♡</span></div>
+            </div>
+            <div class="art-caption"><span>THE ART OF GIVING</span><span>NO. 001</span></div>
+            <span class="art-sparkle sparkle-one" aria-hidden="true">✳</span>
+            <span class="art-sparkle sparkle-two" aria-hidden="true">✳</span>
+          </div>
+        </section>
+
+        <section class="products-section" id="our-picks" aria-labelledby="products-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow"><span aria-hidden="true">✳</span> A FEW GOOD THINGS</p>
+              <h2 id="products-heading">Our little picks<span class="heading-period">.</span></h2>
+            </div>
+            <p>Thoughtful little gifts.<br />Choose an available quantity for each.</p>
+          </div>
+          <div class="product-grid">
+            <article class="product-card" data-product-id="sunday-set" data-stock="12">
+              <a class="product-image product-image-one" href="#about" aria-label="Learn about The Sunday Set">
+                <span class="product-badge">A LITTLE RITUAL</span>
+                <span class="product-flower" aria-hidden="true">✿</span>
+                <span class="product-object object-set">
+                  <span class="set-card">TAKE IT<br />SLOW</span>
+                  <span class="set-candle"><i></i></span>
+                  <span class="set-match"></span>
+                </span>
+                <span class="image-index">01 / 03</span>
+              </a>
+              <div class="product-info">
+                <div><h3>The Sunday Set</h3><p>A slower kind of Sunday.</p></div>
+                <span class="product-price">₱280.00</span>
+              </div>
+              <div class="product-actions">
+                <div class="quantity-control" aria-label="The Sunday Set quantity">
+                  <button type="button" data-quantity-action="decrease" aria-label="Decrease The Sunday Set quantity">−</button>
+                  <span data-quantity>0</span>
+                  <button type="button" data-quantity-action="increase" aria-label="Increase The Sunday Set quantity">+</button>
+                </div>
+                <span class="stock-label">12 available</span>
+              </div>
+            </article>
+
+            <article class="product-card" data-product-id="little-glow" data-stock="15">
+              <a class="product-image product-image-two" href="#about" aria-label="Learn about Little Glow">
+                <span class="product-badge">LIGHT UP A LITTLE</span>
+                <span class="product-object object-glow">
+                  <span class="glow-shadow"></span>
+                  <span class="glow-jar"><i></i><b>LITTLE<br />GLOW</b><small>SOY CANDLE · 8 OZ</small></span>
+                </span>
+                <span class="image-index">02 / 03</span>
+              </a>
+              <div class="product-info">
+                <div><h3>Little Glow</h3><p>A candle for any occasion.</p></div>
+                <span class="product-price">₱220.00</span>
+              </div>
+              <div class="product-actions">
+                <div class="quantity-control" aria-label="Little Glow quantity">
+                  <button type="button" data-quantity-action="decrease" aria-label="Decrease Little Glow quantity">−</button>
+                  <span data-quantity>0</span>
+                  <button type="button" data-quantity-action="increase" aria-label="Increase Little Glow quantity">+</button>
+                </div>
+                <span class="stock-label">15 available</span>
+              </div>
+            </article>
+
+            <article class="product-card" data-product-id="pocketful-of-joy" data-stock="20">
+              <a class="product-image product-image-three" href="#about" aria-label="Learn about Pocketful of Joy">
+                <span class="product-badge">A POCKET-SIZED SURPRISE</span>
+                <span class="product-object object-joy">
+                  <span class="joy-sun" aria-hidden="true">✳</span>
+                  <span class="joy-box"><span>GOOD<br />THINGS<br /><i>inside</i></span><b>♡</b></span>
+                  <span class="joy-confetti confetti-one">✦</span>
+                  <span class="joy-confetti confetti-two">✿</span>
+                </span>
+                <span class="image-index">03 / 03</span>
+              </a>
+              <div class="product-info">
+                <div><h3>Pocketful of Joy</h3><p>Small box, big feelings.</p></div>
+                <span class="product-price">₱180.00</span>
+              </div>
+              <div class="product-actions">
+                <div class="quantity-control" aria-label="Pocketful of Joy quantity">
+                  <button type="button" data-quantity-action="decrease" aria-label="Decrease Pocketful of Joy quantity">−</button>
+                  <span data-quantity>0</span>
+                  <button type="button" data-quantity-action="increase" aria-label="Increase Pocketful of Joy quantity">+</button>
+                </div>
+                <span class="stock-label">20 available</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="kindness-strip">
+          <span class="strip-star" aria-hidden="true">✳</span>
+          <p>A gift doesn’t have to be big to mean <em>everything.</em></p>
+          <a href="#about">A note from us <span aria-hidden="true">↗</span></a>
+        </section>
+      </section>
+
+      <section class="about-page" data-page="about" hidden>
+        <section class="about-hero">
+          <p class="eyebrow"><span aria-hidden="true">✳</span> A NOTE FROM US</p>
+          <h1>Good gifts.<br /><span>Good feelings.</span></h1>
+          <p>
+            We think the best gifts say, “I know you.” Gift Me Something is a little home for
+            thoughtful finds, happy surprises, and all the ways we show up for each other.
+          </p>
+          <a class="button button-dark" href="#shop">Back to the good stuff <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <section class="story-section">
+          <div class="story-marker"><span>✳</span> OUR LITTLE IDEA</div>
+          <div class="story-copy">
+            <h2>It’s not about the<br />thing. It’s the <em>thinking.</em></h2>
+            <p>
+              A tiny treat after a long week. A birthday present that’s so them. A “saw this and
+              thought of you” on an ordinary Tuesday. Those are the moments we’re here for.
+            </p>
+            <p>
+              We’re just getting started, so our first three picks are placeholders. Think of
+              them as a little preview of the warm, personal, joy-filled shop we’re dreaming up.
+            </p>
+            <span class="handwritten">Made for the moments that matter. <b>♡</b></span>
+          </div>
+        </section>
+
+        <section class="code-section" aria-labelledby="code-heading">
+          <div class="code-intro">
+            <p class="eyebrow"><span aria-hidden="true">✳</span> FROM OUR DESK TO YOURS</p>
+            <h2 id="code-heading">A little shop,<br />in a little <em>code.</em></h2>
+            <p>
+              Every good thing starts somewhere. Here’s our storefront imagined in the language
+              that powered so many big ideas: COBOL.
+            </p>
+            <span class="code-caption">THE VERY FIRST DRAFT · EST. WITH LOVE</span>
+          </div>
+          <div class="code-window">
+            <div class="code-topbar">
+              <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span>GIFT-SHOP.CBL</span>
+              <span class="code-language">COBOL</span>
+            </div>
+            <pre aria-label="COBOL source code for the Gift Me Something storefront"><code><span class="code-muted">       IDENTIFICATION DIVISION.</span>
+       PROGRAM-ID. GIFT-ME-SOMETHING.
+
+       ENVIRONMENT DIVISION.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       <span class="code-keyword">01</span>  SHOP-NAME <span class="code-keyword">PIC</span> X(40)
+           <span class="code-keyword">VALUE</span> <span class="code-string">"GIFT ME SOMETHING"</span>.
+       <span class="code-keyword">01</span>  PRODUCT-COUNT <span class="code-keyword">PIC</span> 9 <span class="code-keyword">VALUE</span> 3.
+       <span class="code-keyword">01</span>  GIFT-CATALOG.
+           <span class="code-keyword">05</span>  GIFT <span class="code-keyword">OCCURS</span> 3 <span class="code-keyword">TIMES.</span>
+               <span class="code-keyword">10</span>  GIFT-NAME <span class="code-keyword">PIC</span> X(30).
+               <span class="code-keyword">10</span>  GIFT-PRICE <span class="code-keyword">PIC</span> ₱₱9.99.
+
+       PROCEDURE DIVISION.
+       <span class="code-muted">MAIN-STREET.</span>
+           <span class="code-keyword">DISPLAY</span> <span class="code-string">"A LITTLE SOMETHING FOR SOMEONE."</span>
+           <span class="code-keyword">PERFORM</span> FILL-THE-SHELVES
+           <span class="code-keyword">PERFORM</span> WRAP-WITH-LOVE
+           <span class="code-keyword">STOP RUN.</span>
+
+       FILL-THE-SHELVES.
+           <span class="code-keyword">MOVE</span> <span class="code-string">"THE SUNDAY SET"</span> <span class="code-keyword">TO</span> GIFT-NAME(1)
+           <span class="code-keyword">MOVE</span> 28.00 <span class="code-keyword">TO</span> GIFT-PRICE(1)
+           <span class="code-keyword">MOVE</span> <span class="code-string">"LITTLE GLOW"</span> <span class="code-keyword">TO</span> GIFT-NAME(2)
+           <span class="code-keyword">MOVE</span> 22.00 <span class="code-keyword">TO</span> GIFT-PRICE(2)
+           <span class="code-keyword">MOVE</span> <span class="code-string">"POCKETFUL OF JOY"</span> <span class="code-keyword">TO</span> GIFT-NAME(3)
+           <span class="code-keyword">MOVE</span> 18.00 <span class="code-keyword">TO</span> GIFT-PRICE(3).
+
+       WRAP-WITH-LOVE.
+           <span class="code-keyword">DISPLAY</span> <span class="code-string">"A LITTLE KINDNESS GOES A LONG WAY."</span>.</code></pre>
+            <div class="code-footer"><span>01 — A SHOP WITH HEART</span><span>COMPILED WITH ♡</span></div>
+          </div>
+        </section>
+
+        <section class="about-cta">
+          <span aria-hidden="true">✳</span>
+          <h2>Ready to find your something?</h2>
+          <a class="button button-dark" href="#shop">Explore the shop <span aria-hidden="true">↗</span></a>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="wordmark footer-wordmark" href="#shop">
+        <span class="wordmark-icon" aria-hidden="true">g<span>✳</span></span>
+        <span>gift me<br />something</span>
+      </a>
+      <p>Made for giving. <span aria-hidden="true">♡</span></p>
+      <a href="#about">A little about us <span aria-hidden="true">↗</span></a>
+      <span class="copyright">© 2025 GIFT ME SOMETHING</span>
+    </footer>
+
+    <div class="bag-overlay" data-bag-overlay hidden></div>
+    <aside class="bag-drawer" data-bag-drawer aria-label="Shopping bag" aria-hidden="true" hidden>
+      <div class="bag-drawer-header">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true">✳</span> YOUR SELECTION</p>
+          <h2>Shopping bag</h2>
+        </div>
+        <button type="button" class="bag-close" data-bag-close aria-label="Close shopping bag">×</button>
+      </div>
+      <div class="bag-items" data-bag-items>
+        <p class="bag-empty">Your bag is waiting for something lovely.</p>
+      </div>
+      <div class="bag-summary" data-bag-summary hidden>
+        <div><span>Subtotal</span><strong data-order-subtotal>₱0.00</strong></div>
+        <div><span>Shipping</span><strong data-order-shipping>₱0.00</strong></div>
+        <div class="bag-total"><span>Total</span><strong data-order-total>₱0.00</strong></div>
+        <button type="button" class="button button-dark bag-checkout" data-place-order>Place order</button>
+        <p class="bag-result" data-bag-result role="status" aria-live="polite"></p>
+      </div>
+    </aside>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

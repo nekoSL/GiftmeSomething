@@ -1,0 +1,325 @@
+const pageLinks = document.querySelectorAll("[data-page-link]");
+const pages = document.querySelectorAll("[data-page]");
+const bagCount = document.querySelector(".bag-count");
+const bagButton = document.querySelector(".bag-button");
+const toast = document.querySelector(".toast");
+const themeToggle = document.querySelector(".theme-toggle");
+const themeIcon = document.querySelector(".theme-icon");
+const themeLabel = document.querySelector(".theme-label");
+const themeColor = document.querySelector('meta[name="theme-color"]');
+const cursorTrail = document.querySelector(".cursor-trail");
+const wishingStars = document.querySelector(".wishing-stars");
+const finePointer = window.matchMedia("(pointer: fine)");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const trailColors = ["#f09a73", "#f4cf72", "#94c99b", "#9fc9ed", "#d0a6e8", "#f2a4b7"];
+
+let itemCount = 0;
+let toastTimeout;
+let lastTrailPoint;
+let lastTrailTime = 0;
+let trailStep = 0;
+const hoveredWishStars = new WeakSet();
+
+function randomTrailColor() {
+  return trailColors[Math.floor(Math.random() * trailColors.length)];
+}
+
+function setTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = theme;
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+  themeIcon.textContent = isDark ? "☀" : "☾";
+  themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+  themeColor.setAttribute("content", isDark ? "#111b2b" : "#b8dff2");
+  window.localStorage.setItem("giftme-theme", theme);
+}
+
+const savedTheme = window.localStorage.getItem("giftme-theme");
+setTheme(savedTheme === "dark" ? "dark" : "light");
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  setTheme(nextTheme);
+});
+
+function showPage() {
+  const page = window.location.hash === "#about" ? "about" : "shop";
+
+  pages.forEach((section) => {
+    section.hidden = section.dataset.page !== page;
+  });
+
+  pageLinks.forEach((link) => {
+    const isActive = link.dataset.pageLink === page;
+    link.classList.toggle("is-active", isActive);
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  window.clearTimeout(toastTimeout);
+  toastTimeout = window.setTimeout(() => {
+    toast.classList.remove("is-visible");
+  }, 2400);
+}
+
+function burstWishStar(star) {
+  if (reducedMotion.matches) {
+    showToast("Wish sent into the universe!");
+    return;
+  }
+
+  const bounds = star.getBoundingClientRect();
+  const burst = document.createElement("span");
+  burst.className = "wish-burst";
+  burst.style.left = `${bounds.left + bounds.width / 2}px`;
+  burst.style.top = `${bounds.top + bounds.height / 2}px`;
+
+  for (let index = 0; index < 20; index += 1) {
+    const angle = (Math.PI * 2 * index) / 20;
+    const distance = 62 + Math.random() * 40;
+    const particle = document.createElement("span");
+    particle.className = "wish-burst-particle";
+    particle.textContent = index % 3 === 0 ? "✦" : "·";
+    particle.style.color = randomTrailColor();
+    particle.style.setProperty("--burst-x", `${Math.cos(angle) * distance}px`);
+    particle.style.setProperty("--burst-y", `${Math.sin(angle) * distance}px`);
+    particle.addEventListener("animationend", () => particle.remove(), { once: true });
+    burst.append(particle);
+  }
+
+  wishingStars.append(burst);
+  window.setTimeout(() => burst.remove(), 950);
+  showToast("Wish sent into the universe!");
+}
+
+window.addEventListener("hashchange", showPage);
+showPage();
+
+wishingStars.addEventListener("pointerover", (event) => {
+  const star = event.target.closest(".wish-star");
+  if (
+    event.pointerType !== "mouse" ||
+    !star ||
+    star.contains(event.relatedTarget) ||
+    hoveredWishStars.has(star)
+  ) {
+    return;
+  }
+
+  hoveredWishStars.add(star);
+  burstWishStar(star);
+});
+
+wishingStars.addEventListener("pointerout", (event) => {
+  const star = event.target.closest(".wish-star");
+  if (star && !star.contains(event.relatedTarget)) {
+    hoveredWishStars.delete(star);
+  }
+});
+
+wishingStars.addEventListener("click", (event) => {
+  const star = event.target.closest(".wish-star");
+  if (star && !(event.detail > 0 && hoveredWishStars.has(star))) {
+    burstWishStar(star);
+  }
+});
+
+window.addEventListener("pointermove", (event) => {
+  if (
+    event.pointerType !== "mouse" ||
+    !finePointer.matches ||
+    reducedMotion.matches
+  ) {
+    return;
+  }
+
+  const now = performance.now();
+  const deltaX = lastTrailPoint ? event.clientX - lastTrailPoint.x : 0;
+  const deltaY = lastTrailPoint ? event.clientY - lastTrailPoint.y : 0;
+  if (now - lastTrailTime < 28 || (lastTrailPoint && Math.hypot(deltaX, deltaY) < 8)) {
+    return;
+  }
+
+  lastTrailPoint = { x: event.clientX, y: event.clientY };
+  lastTrailTime = now;
+
+  const direction = Math.atan2(deltaY, deltaX);
+  const star = document.createElement("span");
+  star.className = "cursor-particle cursor-particle--star";
+  star.textContent = Math.random() > 0.5 ? "✦" : "✧";
+  star.style.color = randomTrailColor();
+  star.style.left = `${event.clientX}px`;
+  star.style.top = `${event.clientY}px`;
+  star.style.setProperty("--drift-x", `${-Math.cos(direction) * 18}px`);
+  star.style.setProperty("--drift-y", `${-Math.sin(direction) * 18}px`);
+  star.addEventListener("animationend", () => star.remove(), { once: true });
+  cursorTrail.append(star);
+
+  if (trailStep % 2 === 0) {
+    const dust = document.createElement("span");
+    dust.className = "cursor-particle cursor-particle--dust";
+    dust.style.color = randomTrailColor();
+    dust.style.left = `${event.clientX + (Math.random() - 0.5) * 12}px`;
+    dust.style.top = `${event.clientY + (Math.random() - 0.5) * 12}px`;
+    dust.style.setProperty("--drift-x", `${(Math.random() - 0.5) * 24}px`);
+    dust.style.setProperty("--drift-y", `${(Math.random() - 0.5) * 24}px`);
+    dust.addEventListener("animationend", () => dust.remove(), { once: true });
+    cursorTrail.append(dust);
+  }
+  trailStep += 1;
+
+  while (cursorTrail.childElementCount > 48) {
+    cursorTrail.firstElementChild.remove();
+  }
+});
+
+const bagOverlay = document.querySelector("[data-bag-overlay]");
+const bagDrawer = document.querySelector("[data-bag-drawer]");
+const bagClose = document.querySelector("[data-bag-close]");
+const bagItems = document.querySelector("[data-bag-items]");
+const bagSummary = document.querySelector("[data-bag-summary]");
+const bagResult = document.querySelector("[data-bag-result]");
+const placeOrderButton = document.querySelector("[data-place-order]");
+const cart = new Map();
+const productNames = {
+  "sunday-set": "The Sunday Set",
+  "little-glow": "Little Glow",
+  "pocketful-of-joy": "Pocketful of Joy",
+};
+
+function formatMoney(cents) {
+  return `₱${(cents / 100).toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function openBag() {
+  bagOverlay.hidden = false;
+  bagDrawer.hidden = false;
+  bagDrawer.setAttribute("aria-hidden", "false");
+  bagClose.focus();
+  refreshBag();
+}
+
+function closeBag() {
+  bagOverlay.hidden = true;
+  bagDrawer.hidden = true;
+  bagDrawer.setAttribute("aria-hidden", "true");
+  bagButton.focus();
+}
+
+async function refreshBag() {
+  itemCount = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
+  bagCount.textContent = String(itemCount);
+  bagButton.setAttribute(
+    "aria-label",
+    `Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`,
+  );
+
+  if (itemCount === 0) {
+    bagItems.innerHTML = '<p class="bag-empty">Your bag is waiting for something lovely.</p>';
+    bagSummary.hidden = true;
+    bagResult.textContent = "";
+    return;
+  }
+
+  bagItems.innerHTML = '<p class="bag-loading">Calculating with COBOL…</p>';
+  bagSummary.hidden = true;
+
+  try {
+    const response = await fetch("/api/order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: [...cart.entries()].map(([id, quantity]) => ({ id, quantity })),
+      }),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "The COBOL calculation failed.");
+
+    const order = payload.order;
+    bagItems.innerHTML = order.items.map((item) => `
+      <div class="bag-item">
+        <div>
+          <strong>${item.name}</strong>
+          <span>Qty ${item.quantity} × ${formatMoney(item.unitPrice)}</span>
+        </div>
+        <strong>${formatMoney(item.subtotal)}</strong>
+      </div>
+    `).join("");
+    document.querySelector("[data-order-subtotal]").textContent = formatMoney(order.subtotal);
+    document.querySelector("[data-order-shipping]").textContent = formatMoney(order.shipping);
+    document.querySelector("[data-order-total]").textContent = formatMoney(order.total);
+    bagSummary.hidden = false;
+    return order;
+  } catch (error) {
+    bagItems.innerHTML = `<p class="bag-error">${error.message}</p>`;
+    return null;
+  }
+}
+
+document.querySelectorAll(".product-card").forEach((card) => {
+  const productId = card.dataset.productId;
+  const stock = Number(card.dataset.stock);
+  const quantityLabel = card.querySelector("[data-quantity]");
+
+  card.querySelectorAll("[data-quantity-action]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const current = cart.get(productId) || 0;
+      const next = button.dataset.quantityAction === "increase"
+        ? Math.min(current + 1, stock)
+        : Math.max(current - 1, 0);
+
+      if (next === 0) cart.delete(productId);
+      else cart.set(productId, next);
+
+      quantityLabel.textContent = String(next);
+      itemCount = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
+      bagCount.textContent = String(itemCount);
+      bagButton.setAttribute(
+        "aria-label",
+        `Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`,
+      );
+
+      if (next > current) {
+        showToast(`${productNames[productId]} quantity updated.`);
+      } else if (next === stock && button.dataset.quantityAction === "increase") {
+        showToast(`Maximum available quantity reached.`);
+      }
+    });
+  });
+});
+
+bagButton.addEventListener("click", openBag);
+bagClose.addEventListener("click", closeBag);
+bagOverlay.addEventListener("click", closeBag);
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !bagDrawer.hidden) closeBag();
+});
+
+placeOrderButton.addEventListener("click", async () => {
+  placeOrderButton.disabled = true;
+  placeOrderButton.textContent = "Processing…";
+  bagResult.textContent = "";
+
+  try {
+    const order = await refreshBag();
+    bagResult.textContent = order
+      ? "Order accepted. COBOL calculated your final total."
+      : "The order could not be calculated.";
+  } catch (error) {
+    bagResult.textContent = error.message;
+  } finally {
+    placeOrderButton.disabled = false;
+    placeOrderButton.textContent = "Place order";
+  }
+});
