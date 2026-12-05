@@ -11,17 +11,18 @@ validation and calculations.
    `python3 server.py`
 3. Open `http://localhost:8000`
 
-Available quantities can be selected on each product card. The shopping bag
-posts the quantities to `/api/order`; the server validates the request,
-invokes COBOL, and returns the final order calculation.
+Click a product image to view its details and add it to your bag. Quantities can
+also be adjusted on each product card or with the `−` and `+` controls in the
+shopping bag. Changes are checked against available stock, and the bag requests
+an updated order calculation from `/api/order`.
 
 ## API
 
 The storefront is served by a Python `http.server` application in `server.py`.
 It also provides JSON endpoints:
 
-- `GET /api/products` returns the product catalog, including names, prices,
-  and available stock.
+- `GET /api/products` returns the product catalog, including names,
+  descriptions, prices, and available stock. Prices are integer centavo values.
 - `POST /api/order` accepts an `items` array containing a product `id` and
   a whole-number `quantity`, for example:
 
@@ -34,11 +35,11 @@ It also provides JSON endpoints:
   }
   ```
 
-Successful responses include each line's quantity and subtotal, the merchandise
-subtotal, shipping cost, and final total. All amounts are represented as integer
-centavo values. The API returns a `400` JSON response for invalid product IDs,
-negative or non-integer quantities, quantities above stock, empty orders, or
-malformed JSON.
+Successful responses include each line's name, description, quantity, unit
+price, and subtotal, plus the merchandise subtotal, shipping cost, and final
+total. All amounts are represented as integer centavo values. The API returns
+a `400` JSON response for invalid product IDs, negative or non-integer
+quantities, quantities above stock, empty orders, or malformed JSON.
 
 ## COBOL calculation
 
@@ -53,9 +54,10 @@ shipping. COBOL prints either an `OK|...` or `ERROR|...` pipe-delimited result.
 
 ## How the API and COBOL work together
 
-1. The browser adds or removes quantities in `app.js`.
-2. When the shopping bag is opened or an order is placed, the browser sends the
-   cart to `POST /api/order`.
+1. The browser adds or removes quantities in `app.js`, including from the
+   product popup and shopping bag controls.
+2. When the shopping bag is opened, its quantities change, or an order is
+   placed, the browser sends the full cart to `POST /api/order`.
 3. `server.py` checks the JSON structure and converts the three product
    quantities into the fixed-width input expected by COBOL.
 4. The server starts the compiled COBOL executable and passes the quantities over

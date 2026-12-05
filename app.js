@@ -188,7 +188,18 @@ const bagItems = document.querySelector("[data-bag-items]");
 const bagSummary = document.querySelector("[data-bag-summary]");
 const bagResult = document.querySelector("[data-bag-result]");
 const placeOrderButton = document.querySelector("[data-place-order]");
+const productDialog = document.querySelector("[data-product-dialog]");
+const productDialogVisual = document.querySelector("[data-dialog-visual]");
+const productDialogTitle = document.querySelector("[data-dialog-title]");
+const productDialogDescription = document.querySelector("[data-dialog-description]");
+const productDialogPrice = document.querySelector("[data-dialog-price]");
+const productDialogStock = document.querySelector("[data-dialog-stock]");
+const productDialogAdd = document.querySelector("[data-dialog-add]");
+const productDialogResult = document.querySelector("[data-dialog-result]");
+const productDialogClose = document.querySelector("[data-dialog-close]");
 const cart = new Map();
+let productDialogTrigger;
+let productDialogCard;
 const productNames = {
   "sunday-set": "The Sunday Set",
   "little-glow": "Little Glow",
@@ -200,6 +211,28 @@ function formatMoney(cents) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
+}
+
+function updateBagCount() {
+  itemCount = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
+  bagCount.textContent = String(itemCount);
+  bagButton.setAttribute(
+    "aria-label",
+    `Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`,
+  );
+}
+
+function setCartQuantity(productId, quantity) {
+  const card = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+  const stock = Number(card.dataset.stock);
+  const next = Math.min(Math.max(quantity, 0), stock);
+
+  if (next === 0) cart.delete(productId);
+  else cart.set(productId, next);
+
+  card.querySelector("[data-quantity]").textContent = String(next);
+  updateBagCount();
+  return next;
 }
 
 function openBag() {
@@ -217,13 +250,31 @@ function closeBag() {
   bagButton.focus();
 }
 
-async function refreshBag() {
-  itemCount = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
-  bagCount.textContent = String(itemCount);
-  bagButton.setAttribute(
-    "aria-label",
-    `Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`,
+function openProductDialog(card, trigger) {
+  const imageVariant = [...trigger.classList].find((className) => className.startsWith("product-image-"));
+  productDialogVisual.className = `product-image product-dialog-visual ${imageVariant}`;
+  productDialogVisual.replaceChildren(
+    ...[...trigger.children].map((element) => element.cloneNode(true)),
   );
+  productDialogTitle.textContent = card.querySelector(".product-info h3").textContent;
+  productDialogDescription.textContent = card.querySelector(".product-info p").textContent;
+  productDialogPrice.textContent = card.querySelector(".product-price").textContent;
+  productDialogCard = card;
+  const quantity = cart.get(card.dataset.productId) || 0;
+  const stock = Number(card.dataset.stock);
+  productDialogStock.textContent = quantity
+    ? `${stock - quantity} available · ${quantity} in your bag`
+    : `${stock} available`;
+  productDialogAdd.disabled = quantity >= stock;
+  productDialogAdd.textContent = productDialogAdd.disabled ? "Maximum quantity reached" : "Add to bag";
+  productDialogResult.textContent = "";
+  productDialogTrigger = trigger;
+  productDialog.showModal();
+  productDialogClose.focus();
+}
+
+async function refreshBag() {
+  updateBagCount();
 
   if (itemCount === 0) {
     bagItems.innerHTML = '<p class="bag-empty">Your bag is waiting for something lovely.</p>';
@@ -247,15 +298,26 @@ async function refreshBag() {
     if (!response.ok) throw new Error(payload.error || "The COBOL calculation failed.");
 
     const order = payload.order;
-    bagItems.innerHTML = order.items.map((item) => `
-      <div class="bag-item">
-        <div>
-          <strong>${item.name}</strong>
-          <span>Qty ${item.quantity} × ${formatMoney(item.unitPrice)}</span>
+    bagItems.innerHTML = order.items.map((item) => {
+      const card = document.querySelector(`.product-card[data-product-id="${item.id}"]`);
+      const stock = Number(card.dataset.stock);
+      return `
+        <div class="bag-item" data-product-id="${item.id}">
+          <div class="bag-item-details">
+            <strong>${item.name}</strong>
+            <span>Qty ${item.quantity} × ${formatMoney(item.unitPrice)}</span>
+          </div>
+          <div class="bag-item-controls">
+            <strong>${formatMoney(item.subtotal)}</strong>
+            <div class="bag-item-quantity" role="group" aria-label="${item.name} quantity">
+              <button type="button" data-bag-quantity-action="decrease" aria-label="Decrease ${item.name} quantity">−</button>
+              <span aria-live="polite">${item.quantity}</span>
+              <button type="button" data-bag-quantity-action="increase" aria-label="Increase ${item.name} quantity" ${item.quantity >= stock ? "disabled" : ""}>+</button>
+            </div>
+          </div>
         </div>
-        <strong>${formatMoney(item.subtotal)}</strong>
-      </div>
-    `).join("");
+      `;
+    }).join("");
     document.querySelector("[data-order-subtotal]").textContent = formatMoney(order.subtotal);
     document.querySelector("[data-order-shipping]").textContent = formatMoney(order.shipping);
     document.querySelector("[data-order-total]").textContent = formatMoney(order.total);
@@ -270,7 +332,11 @@ async function refreshBag() {
 document.querySelectorAll(".product-card").forEach((card) => {
   const productId = card.dataset.productId;
   const stock = Number(card.dataset.stock);
-  const quantityLabel = card.querySelector("[data-quantity]");
+  const productTrigger = card.querySelector("[data-product-open]");
+
+  productTrigger.addEventListener("click", () => {
+    openProductDialog(card, productTrigger);
+  });
 
   card.querySelectorAll("[data-quantity-action]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -279,20 +345,11 @@ document.querySelectorAll(".product-card").forEach((card) => {
         ? Math.min(current + 1, stock)
         : Math.max(current - 1, 0);
 
-      if (next === 0) cart.delete(productId);
-      else cart.set(productId, next);
-
-      quantityLabel.textContent = String(next);
-      itemCount = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
-      bagCount.textContent = String(itemCount);
-      bagButton.setAttribute(
-        "aria-label",
-        `Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`,
-      );
+      setCartQuantity(productId, next);
 
       if (next > current) {
         showToast(`${productNames[productId]} quantity updated.`);
-      } else if (next === stock && button.dataset.quantityAction === "increase") {
+      } else if (button.dataset.quantityAction === "increase") {
         showToast(`Maximum available quantity reached.`);
       }
     });
@@ -302,6 +359,46 @@ document.querySelectorAll(".product-card").forEach((card) => {
 bagButton.addEventListener("click", openBag);
 bagClose.addEventListener("click", closeBag);
 bagOverlay.addEventListener("click", closeBag);
+bagItems.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-bag-quantity-action]");
+  if (!button) return;
+
+  const productId = button.closest(".bag-item").dataset.productId;
+  const current = cart.get(productId) || 0;
+  const quantity = button.dataset.bagQuantityAction === "increase"
+    ? current + 1
+    : current - 1;
+  setCartQuantity(productId, quantity);
+  await refreshBag();
+});
+productDialogAdd.addEventListener("click", () => {
+  const productId = productDialogCard.dataset.productId;
+  const quantity = cart.get(productId) || 0;
+  const stock = Number(productDialogCard.dataset.stock);
+  if (quantity >= stock) {
+    productDialogAdd.disabled = true;
+    productDialogAdd.textContent = "Maximum quantity reached";
+    return;
+  }
+
+  const next = quantity + 1;
+  cart.set(productId, next);
+  productDialogCard.querySelector("[data-quantity]").textContent = String(next);
+  updateBagCount();
+  productDialogStock.textContent = `${stock - next} available · ${next} in your bag`;
+  productDialogAdd.disabled = next >= stock;
+  productDialogAdd.textContent = productDialogAdd.disabled ? "Maximum quantity reached" : "Add to bag";
+  productDialogResult.textContent = `${productNames[productId]} added to your bag.`;
+});
+productDialogClose.addEventListener("click", () => productDialog.close());
+productDialog.addEventListener("click", (event) => {
+  if (event.target === productDialog) productDialog.close();
+});
+productDialog.addEventListener("close", () => {
+  productDialogTrigger?.focus();
+  productDialogTrigger = undefined;
+  productDialogCard = undefined;
+});
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !bagDrawer.hidden) closeBag();
 });

@@ -9,9 +9,27 @@ ROOT = Path(__file__).resolve().parent
 COBOL_EXECUTABLE = ROOT / "gift_order"
 
 PRODUCTS = [
-    {"id": "sunday-set", "name": "The Sunday Set", "price": 28000, "stock": 12},
-    {"id": "little-glow", "name": "Little Glow", "price": 22000, "stock": 15},
-    {"id": "pocketful-of-joy", "name": "Pocketful of Joy", "price": 18000, "stock": 20},
+    {
+        "id": "sunday-set",
+        "name": "The Sunday Set",
+        "description": "A slower kind of Sunday.",
+        "price": 28000,
+        "stock": 12,
+    },
+    {
+        "id": "little-glow",
+        "name": "Little Glow",
+        "description": "A candle for any occasion.",
+        "price": 22000,
+        "stock": 15,
+    },
+    {
+        "id": "pocketful-of-joy",
+        "name": "Pocketful of Joy",
+        "description": "Small box, big feelings.",
+        "price": 18000,
+        "stock": 20,
+    },
 ]
 
 
@@ -68,6 +86,7 @@ def calculate_order(items):
             {
                 "id": product["id"],
                 "name": product["name"],
+                "description": product["description"],
                 "quantity": quantities[product["id"]],
                 "unitPrice": product["price"],
                 "subtotal": subtotals[index],
@@ -113,6 +132,7 @@ class GiftServerHandler(BaseHTTPRequestHandler):
             ".css": "text/css",
             ".js": "text/javascript",
             ".cob": "text/plain",
+            ".jpg": "image/jpeg",
         }
         body = file_path.read_bytes()
         self.send_response(200)

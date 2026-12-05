@@ -115,21 +115,12 @@
               <span>Picked with love, always.</span>
             </div>
           </div>
-          <div class="hero-art" role="img" aria-label="A thoughtfully wrapped gift in a sunny room">
-            <div class="sun-disc"></div>
-            <div class="hero-stem stem-one"></div>
-            <div class="hero-stem stem-two"></div>
-            <div class="hero-leaf leaf-one"></div>
-            <div class="hero-leaf leaf-two"></div>
-            <div class="hero-vase"></div>
-            <div class="hero-present">
-              <div class="present-ribbon"></div>
-              <div class="present-bow"></div>
-              <div class="present-tag">for<br />you <span>♡</span></div>
-            </div>
-            <div class="art-caption"><span>THE ART OF GIVING</span><span>NO. 001</span></div>
-            <span class="art-sparkle sparkle-one" aria-hidden="true">✳</span>
-            <span class="art-sparkle sparkle-two" aria-hidden="true">✳</span>
+          <div class="hero-art">
+            <img
+              class="hero-image"
+              src="assets/santa-stark-varg.jpg"
+              alt="Santa rides a Stark Varg through a snowy forest, hauling a trailer full of gifts"
+            />
           </div>
         </section>
 
@@ -143,7 +134,7 @@
           </div>
           <div class="product-grid">
             <article class="product-card" data-product-id="sunday-set" data-stock="12">
-              <a class="product-image product-image-one" href="#about" aria-label="Learn about The Sunday Set">
+              <button class="product-image product-image-one" type="button" data-product-open aria-haspopup="dialog" aria-controls="product-dialog" aria-label="View details for The Sunday Set">
                 <span class="product-badge">A LITTLE RITUAL</span>
                 <span class="product-flower" aria-hidden="true">✿</span>
                 <span class="product-object object-set">
@@ -152,7 +143,7 @@
                   <span class="set-match"></span>
                 </span>
                 <span class="image-index">01 / 03</span>
-              </a>
+              </button>
               <div class="product-info">
                 <div><h3>The Sunday Set</h3><p>A slower kind of Sunday.</p></div>
                 <span class="product-price">₱280.00</span>
@@ -168,14 +159,14 @@
             </article>
 
             <article class="product-card" data-product-id="little-glow" data-stock="15">
-              <a class="product-image product-image-two" href="#about" aria-label="Learn about Little Glow">
+              <button class="product-image product-image-two" type="button" data-product-open aria-haspopup="dialog" aria-controls="product-dialog" aria-label="View details for Little Glow">
                 <span class="product-badge">LIGHT UP A LITTLE</span>
                 <span class="product-object object-glow">
                   <span class="glow-shadow"></span>
                   <span class="glow-jar"><i></i><b>LITTLE<br />GLOW</b><small>SOY CANDLE · 8 OZ</small></span>
                 </span>
                 <span class="image-index">02 / 03</span>
-              </a>
+              </button>
               <div class="product-info">
                 <div><h3>Little Glow</h3><p>A candle for any occasion.</p></div>
                 <span class="product-price">₱220.00</span>
@@ -191,7 +182,7 @@
             </article>
 
             <article class="product-card" data-product-id="pocketful-of-joy" data-stock="20">
-              <a class="product-image product-image-three" href="#about" aria-label="Learn about Pocketful of Joy">
+              <button class="product-image product-image-three" type="button" data-product-open aria-haspopup="dialog" aria-controls="product-dialog" aria-label="View details for Pocketful of Joy">
                 <span class="product-badge">A POCKET-SIZED SURPRISE</span>
                 <span class="product-object object-joy">
                   <span class="joy-sun" aria-hidden="true">✳</span>
@@ -200,7 +191,7 @@
                   <span class="joy-confetti confetti-two">✿</span>
                 </span>
                 <span class="image-index">03 / 03</span>
-              </a>
+              </button>
               <div class="product-info">
                 <div><h3>Pocketful of Joy</h3><p>Small box, big feelings.</p></div>
                 <span class="product-price">₱180.00</span>
@@ -320,6 +311,24 @@
       <a href="#about">A little about us <span aria-hidden="true">↗</span></a>
       <span class="copyright">© 2025 GIFT ME SOMETHING</span>
     </footer>
+
+    <dialog class="product-dialog" id="product-dialog" data-product-dialog aria-labelledby="product-dialog-title">
+      <div class="product-dialog-content">
+        <div class="product-dialog-visual" data-dialog-visual aria-hidden="true"></div>
+        <section class="product-dialog-details">
+          <button type="button" class="bag-close product-dialog-close" data-dialog-close aria-label="Close product details">×</button>
+          <p class="eyebrow"><span aria-hidden="true">✳</span> A THOUGHTFUL PICK</p>
+          <h2 id="product-dialog-title" data-dialog-title></h2>
+          <p class="product-dialog-description" data-dialog-description></p>
+          <strong class="product-dialog-price" data-dialog-price></strong>
+          <p class="product-dialog-stock" data-dialog-stock></p>
+          <button type="button" class="button button-dark product-dialog-add" data-dialog-add>
+            Add to bag
+          </button>
+          <p class="product-dialog-result" data-dialog-result role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </dialog>
 
     <div class="bag-overlay" data-bag-overlay hidden></div>
     <aside class="bag-drawer" data-bag-drawer aria-label="Shopping bag" aria-hidden="true" hidden>
