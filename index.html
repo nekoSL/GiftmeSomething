@@ -256,6 +256,24 @@
                 <span class="stock-label">5 available</span>
               </div>
             </article>
+            <article class="product-card" data-product-id="surron-light-bee-x" data-stock="2">
+              <button class="product-image product-image-seven" type="button" data-product-open aria-haspopup="dialog" aria-controls="product-dialog" aria-label="View details for Surron Light Bee X">
+                <img class="product-photo" src="assets/surron-light-bee-x.jpg" alt="" />
+                <span class="product-badge">BORN FOR CROSS-COUNTRY</span>
+              </button>
+              <div class="product-info">
+                <div><h3>Surron Light Bee X</h3><p>Born with pure cross-country genes, love at first sight.</p></div>
+                <span class="product-price">₱390,000.00</span>
+              </div>
+              <div class="product-actions">
+                <div class="quantity-control" aria-label="Surron Light Bee X quantity">
+                  <button type="button" data-quantity-action="decrease" aria-label="Decrease Surron Light Bee X quantity">−</button>
+                  <span data-quantity>0</span>
+                  <button type="button" data-quantity-action="increase" aria-label="Increase Surron Light Bee X quantity">+</button>
+                </div>
+                <span class="stock-label">2 available</span>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -287,7 +305,7 @@
             </p>
             <p>
               This is my little gift bag to myself: useful things I’d love to give myself, from
-              writing and repair tools to planar sound, outdoor adventures, and electronics projects.
+              writing and repair tools to electronics projects, outdoor adventures, and a trail bike.
             </p>
             <span class="handwritten">Made for the moments that matter. <b>♡</b></span>
           </div>
@@ -318,11 +336,11 @@
        WORKING-STORAGE SECTION.
        <span class="code-keyword">01</span>  SHOP-NAME <span class="code-keyword">PIC</span> X(40)
            <span class="code-keyword">VALUE</span> <span class="code-string">"GIFT ME SOMETHING"</span>.
-       <span class="code-keyword">01</span>  PRODUCT-COUNT <span class="code-keyword">PIC</span> 99 <span class="code-keyword">VALUE</span> 6.
+       <span class="code-keyword">01</span>  PRODUCT-COUNT <span class="code-keyword">PIC</span> 99 <span class="code-keyword">VALUE</span> 7.
        <span class="code-keyword">01</span>  GIFT-CATALOG.
-           <span class="code-keyword">05</span>  GIFT <span class="code-keyword">OCCURS</span> 6 <span class="code-keyword">TIMES.</span>
+           <span class="code-keyword">05</span>  GIFT <span class="code-keyword">OCCURS</span> 7 <span class="code-keyword">TIMES.</span>
                <span class="code-keyword">10</span>  GIFT-NAME <span class="code-keyword">PIC</span> X(40).
-               <span class="code-keyword">10</span>  GIFT-PRICE-CENTAVOS <span class="code-keyword">PIC</span> 9(7).
+               <span class="code-keyword">10</span>  GIFT-PRICE-CENTAVOS <span class="code-keyword">PIC</span> 9(9).
                <span class="code-keyword">10</span>  GIFT-STOCK <span class="code-keyword">PIC</span> 9(3).
 
        PROCEDURE DIVISION.
@@ -350,7 +368,10 @@
            <span class="code-keyword">MOVE</span> 5 <span class="code-keyword">TO</span> GIFT-STOCK(5)
            <span class="code-keyword">MOVE</span> <span class="code-string">"ARDUINO UNO Q 4GB"</span> <span class="code-keyword">TO</span> GIFT-NAME(6)
            <span class="code-keyword">MOVE</span> 800000 <span class="code-keyword">TO</span> GIFT-PRICE-CENTAVOS(6)
-           <span class="code-keyword">MOVE</span> 5 <span class="code-keyword">TO</span> GIFT-STOCK(6).
+           <span class="code-keyword">MOVE</span> 5 <span class="code-keyword">TO</span> GIFT-STOCK(6)
+           <span class="code-keyword">MOVE</span> <span class="code-string">"SURRON LIGHT BEE X"</span> <span class="code-keyword">TO</span> GIFT-NAME(7)
+           <span class="code-keyword">MOVE</span> 39000000 <span class="code-keyword">TO</span> GIFT-PRICE-CENTAVOS(7)
+           <span class="code-keyword">MOVE</span> 2 <span class="code-keyword">TO</span> GIFT-STOCK(7).
 
        WRAP-WITH-LOVE.
            <span class="code-keyword">DISPLAY</span> <span class="code-string">"A LITTLE KINDNESS GOES A LONG WAY."</span>.</code></pre>

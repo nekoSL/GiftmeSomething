@@ -37,7 +37,8 @@ It also provides JSON endpoints:
       { "id": "fnirsi-hs-02-intelligent-soldering-iron", "quantity": 1 },
       { "id": "hifiman-he400se", "quantity": 1 },
       { "id": "axial-scx30-k10-rtr", "quantity": 1 },
-      { "id": "arduino-uno-q-4gb", "quantity": 1 }
+      { "id": "arduino-uno-q-4gb", "quantity": 1 },
+      { "id": "surron-light-bee-x", "quantity": 1 }
     ]
   }
   ```
@@ -51,8 +52,8 @@ quantities, quantities above stock, empty orders, or malformed JSON.
 ## COBOL calculation
 
 `gift_order.cob` is the calculation engine. The Python server compiles it to the
-`gift_order` executable automatically at startup when needed. It receives an
-eighteen-digit input line with one three-digit, fixed-width quantity per product.
+`gift_order` executable automatically at startup when needed. It receives a
+twenty-one-digit input line with one three-digit, fixed-width quantity per product.
 
 COBOL checks that the quantities are numeric and in stock, rejects an empty
 order, calculates each line subtotal, and computes shipping. Orders with a

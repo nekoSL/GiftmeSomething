@@ -58,6 +58,14 @@ PRODUCTS = [
         "stock": 5,
         "image": "assets/arduino-uno-q-4gb.avif",
     },
+    {
+        "id": "surron-light-bee-x",
+        "name": "Surron Light Bee X",
+        "description": "Born with pure cross-country genes, love at first sight.",
+        "price": 39000000,
+        "stock": 2,
+        "image": "assets/surron-light-bee-x.jpg",
+    },
 ]
 
 

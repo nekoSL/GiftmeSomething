@@ -3,14 +3,14 @@
 
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-INPUT             PIC X(18).
+       01 WS-INPUT             PIC X(21).
        01 WS-PRODUCT-TABLE.
-          05 WS-PRODUCT OCCURS 6 TIMES.
+          05 WS-PRODUCT OCCURS 7 TIMES.
              10 WS-PRODUCT-NAME PIC X(40).
              10 WS-PRODUCT-STOCK PIC 9(3).
-             10 WS-PRODUCT-PRICE PIC 9(7).
+             10 WS-PRODUCT-PRICE PIC 9(9).
              10 WS-PRODUCT-QTY PIC 9(3).
-             10 WS-PRODUCT-SUBTOTAL PIC 9(7).
+             10 WS-PRODUCT-SUBTOTAL PIC 9(9).
        01 WS-INDEX             PIC 99 VALUE ZERO.
        01 WS-INPUT-START       PIC 99 VALUE ZERO.
        01 WS-SUBTOTAL          PIC 9(9) VALUE ZERO.
@@ -25,7 +25,7 @@
            ACCEPT WS-INPUT
 
            PERFORM VARYING WS-INDEX FROM 1 BY 1
-               UNTIL WS-INDEX > 6
+               UNTIL WS-INDEX > 7
                COMPUTE WS-INPUT-START =
                    ((WS-INDEX - 1) * 3) + 1
                IF WS-INPUT(WS-INPUT-START:3) IS NOT NUMERIC
@@ -75,7 +75,7 @@
 
            DISPLAY "OK|" WITH NO ADVANCING
            PERFORM VARYING WS-INDEX FROM 1 BY 1
-               UNTIL WS-INDEX > 6
+               UNTIL WS-INDEX > 7
                DISPLAY WS-PRODUCT-SUBTOTAL(WS-INDEX) "|"
                    WITH NO ADVANCING
            END-PERFORM
@@ -105,6 +105,9 @@
            MOVE "Arduino UNO Q 4GB" TO WS-PRODUCT-NAME(6)
            MOVE 5 TO WS-PRODUCT-STOCK(6)
            MOVE 800000 TO WS-PRODUCT-PRICE(6)
+           MOVE "Surron Light Bee X" TO WS-PRODUCT-NAME(7)
+           MOVE 2 TO WS-PRODUCT-STOCK(7)
+           MOVE 39000000 TO WS-PRODUCT-PRICE(7)
            .
 
        PRINT-ERROR.

@@ -46,11 +46,12 @@ class OrderTests(unittest.TestCase):
                 ("HIFIMAN HE400SE", 589900, 5),
                 ("Axial SCX30 K10 RTR", 920000, 5),
                 ("Arduino UNO Q 4GB", 800000, 5),
+                ("Surron Light Bee X", 39000000, 2),
             ],
         )
         self.assertEqual(
             re.findall(r'<span class="product-price">(.*?)</span>', markup),
-            ["₱135.00", "₱998.00", "₱3,700.00", "₱5,899.00", "₱9,200.00", "₱8,000.00"],
+            ["₱135.00", "₱998.00", "₱3,700.00", "₱5,899.00", "₱9,200.00", "₱8,000.00", "₱390,000.00"],
         )
         self.assertEqual(
             re.findall(r'<img class="product-photo" src="([^"]+)"', markup),
@@ -91,6 +92,15 @@ class OrderTests(unittest.TestCase):
             server.calculate_order(
                 [{"id": product["id"], "quantity": product["stock"] + 1}]
             )
+
+    def test_surron_price_fits_cobol_amount_fields(self):
+        order = server.calculate_order(
+            [{"id": "surron-light-bee-x", "quantity": 2}]
+        )
+
+        self.assertEqual(order["subtotal"], 78000000)
+        self.assertEqual(order["shipping"], 0)
+        self.assertEqual(order["total"], 78000000)
 
 
 if __name__ == "__main__":
