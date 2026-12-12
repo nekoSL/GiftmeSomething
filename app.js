@@ -15,6 +15,8 @@ const trailColors = ["#f09a73", "#f4cf72", "#94c99b", "#9fc9ed", "#d0a6e8", "#f2
 
 let itemCount = 0;
 let toastTimeout;
+let bagOpenFrame;
+let bagCloseTimeout;
 let lastTrailPoint;
 let lastTrailTime = 0;
 let trailStep = 0;
@@ -103,6 +105,53 @@ function burstWishStar(star) {
 window.addEventListener("hashchange", showPage);
 showPage();
 
+const productSection = document.querySelector(".products-section");
+const productCue = document.querySelector("[data-product-cue]");
+if (reducedMotion.matches) {
+  productCue.classList.add("is-hidden");
+} else {
+  productSection.inert = true;
+  productSection.classList.add("is-pending");
+  window.requestAnimationFrame(() => {
+    productSection.classList.add("is-scroll-reveal");
+  });
+
+  let previousScrollY = window.scrollY;
+  let isProductSectionRevealed = false;
+  const setProductSectionRevealed = (isRevealed) => {
+    isProductSectionRevealed = isRevealed;
+    productSection.inert = !isRevealed;
+    productSection.classList.toggle("is-pending", !isRevealed);
+    productSection.classList.toggle("is-revealed", isRevealed);
+    productCue.classList.toggle("is-hidden", isRevealed);
+  };
+  const updateProductSectionVisibility = () => {
+    const currentScrollY = window.scrollY;
+    const scrollingDown = currentScrollY > previousScrollY;
+    previousScrollY = currentScrollY;
+    const sectionTop = productSection.getBoundingClientRect().top;
+    const revealThreshold = window.innerHeight * 0.9;
+
+    if (scrollingDown && !isProductSectionRevealed && sectionTop < revealThreshold) {
+      setProductSectionRevealed(true);
+    } else if (
+      !scrollingDown &&
+      isProductSectionRevealed &&
+      (sectionTop >= revealThreshold || currentScrollY === 0)
+    ) {
+      setProductSectionRevealed(false);
+    }
+  };
+
+  if (
+    previousScrollY > 0 &&
+    productSection.getBoundingClientRect().top < window.innerHeight * 0.9
+  ) {
+    setProductSectionRevealed(true);
+  }
+  window.addEventListener("scroll", updateProductSectionVisibility, { passive: true });
+}
+
 wishingStars.addEventListener("pointerover", (event) => {
   const star = event.target.closest(".wish-star");
   if (
@@ -188,6 +237,9 @@ const bagItems = document.querySelector("[data-bag-items]");
 const bagSummary = document.querySelector("[data-bag-summary]");
 const bagResult = document.querySelector("[data-bag-result]");
 const placeOrderButton = document.querySelector("[data-place-order]");
+const paymentDialog = document.querySelector("[data-payment-dialog]");
+const paymentTotal = document.querySelector("[data-payment-total]");
+const paymentCloseButtons = document.querySelectorAll("[data-payment-close]");
 const productDialog = document.querySelector("[data-product-dialog]");
 const productDialogVisual = document.querySelector("[data-dialog-visual]");
 const productDialogTitle = document.querySelector("[data-dialog-title]");
@@ -200,11 +252,12 @@ const productDialogClose = document.querySelector("[data-dialog-close]");
 const cart = new Map();
 let productDialogTrigger;
 let productDialogCard;
-const productNames = {
-  "sunday-set": "The Sunday Set",
-  "little-glow": "Little Glow",
-  "pocketful-of-joy": "Pocketful of Joy",
-};
+const productNames = Object.fromEntries(
+  [...document.querySelectorAll(".product-card")].map((card) => [
+    card.dataset.productId,
+    card.querySelector(".product-info h3").textContent,
+  ]),
+);
 
 function formatMoney(cents) {
   return `₱${(cents / 100).toLocaleString("en-PH", {
@@ -236,18 +289,35 @@ function setCartQuantity(productId, quantity) {
 }
 
 function openBag() {
+  window.clearTimeout(bagCloseTimeout);
+  window.cancelAnimationFrame(bagOpenFrame);
   bagOverlay.hidden = false;
   bagDrawer.hidden = false;
   bagDrawer.setAttribute("aria-hidden", "false");
-  bagClose.focus();
+  bagDrawer.inert = false;
+  bagOpenFrame = window.requestAnimationFrame(() => {
+    document.body.classList.add("is-bag-open");
+    bagOverlay.classList.add("is-visible");
+    bagDrawer.classList.add("is-open");
+    bagClose.focus();
+  });
   refreshBag();
 }
 
 function closeBag() {
-  bagOverlay.hidden = true;
-  bagDrawer.hidden = true;
+  window.cancelAnimationFrame(bagOpenFrame);
+  document.body.classList.remove("is-bag-open");
+  bagOverlay.classList.remove("is-visible");
+  bagDrawer.classList.remove("is-open");
   bagDrawer.setAttribute("aria-hidden", "true");
+  bagDrawer.inert = true;
   bagButton.focus();
+  window.clearTimeout(bagCloseTimeout);
+  bagCloseTimeout = window.setTimeout(() => {
+    if (bagDrawer.classList.contains("is-open")) return;
+    bagOverlay.hidden = true;
+    bagDrawer.hidden = true;
+  }, 350);
 }
 
 function openProductDialog(card, trigger) {
@@ -400,8 +470,17 @@ productDialog.addEventListener("close", () => {
   productDialogCard = undefined;
 });
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !bagDrawer.hidden) closeBag();
+  if (event.key === "Escape" && !paymentDialog.open && !productDialog.open && !bagDrawer.hidden) {
+    closeBag();
+  }
 });
+paymentCloseButtons.forEach((button) => {
+  button.addEventListener("click", () => paymentDialog.close());
+});
+paymentDialog.addEventListener("click", (event) => {
+  if (event.target === paymentDialog) paymentDialog.close();
+});
+paymentDialog.addEventListener("close", () => placeOrderButton.focus());
 
 placeOrderButton.addEventListener("click", async () => {
   placeOrderButton.disabled = true;
@@ -410,9 +489,14 @@ placeOrderButton.addEventListener("click", async () => {
 
   try {
     const order = await refreshBag();
-    bagResult.textContent = order
-      ? "Order accepted. COBOL calculated your final total."
-      : "The order could not be calculated.";
+    if (!order) {
+      bagResult.textContent = "The order could not be calculated.";
+      return;
+    }
+
+    paymentTotal.textContent = formatMoney(order.total);
+    paymentDialog.showModal();
+    paymentCloseButtons[0].focus();
   } catch (error) {
     bagResult.textContent = error.message;
   } finally {

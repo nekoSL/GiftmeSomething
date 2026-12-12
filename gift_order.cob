@@ -3,67 +3,64 @@
 
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-INPUT             PIC X(9).
-       01 WS-QTY-1             PIC 9(3) VALUE ZERO.
-       01 WS-QTY-2             PIC 9(3) VALUE ZERO.
-       01 WS-QTY-3             PIC 9(3) VALUE ZERO.
-       01 WS-STOCK-1           PIC 9(3) VALUE 12.
-       01 WS-STOCK-2           PIC 9(3) VALUE 15.
-       01 WS-STOCK-3           PIC 9(3) VALUE 20.
-       01 WS-PRICE-1           PIC 9(7) VALUE 28000.
-       01 WS-PRICE-2           PIC 9(7) VALUE 22000.
-       01 WS-PRICE-3           PIC 9(7) VALUE 18000.
-       01 WS-SUBTOTAL-1        PIC 9(7) VALUE ZERO.
-       01 WS-SUBTOTAL-2        PIC 9(7) VALUE ZERO.
-       01 WS-SUBTOTAL-3        PIC 9(7) VALUE ZERO.
-       01 WS-SUBTOTAL          PIC 9(7) VALUE ZERO.
+       01 WS-INPUT             PIC X(18).
+       01 WS-PRODUCT-TABLE.
+          05 WS-PRODUCT OCCURS 6 TIMES.
+             10 WS-PRODUCT-NAME PIC X(40).
+             10 WS-PRODUCT-STOCK PIC 9(3).
+             10 WS-PRODUCT-PRICE PIC 9(7).
+             10 WS-PRODUCT-QTY PIC 9(3).
+             10 WS-PRODUCT-SUBTOTAL PIC 9(7).
+       01 WS-INDEX             PIC 99 VALUE ZERO.
+       01 WS-INPUT-START       PIC 99 VALUE ZERO.
+       01 WS-SUBTOTAL          PIC 9(9) VALUE ZERO.
        01 WS-SHIPPING          PIC 9(7) VALUE ZERO.
-       01 WS-TOTAL             PIC 9(7) VALUE ZERO.
+       01 WS-TOTAL             PIC 9(9) VALUE ZERO.
        01 WS-ERROR             PIC X(80) VALUE SPACES.
 
        PROCEDURE DIVISION.
        MAIN-PROCEDURE.
+           PERFORM INITIALIZE-PRODUCTS
            MOVE SPACES TO WS-INPUT
            ACCEPT WS-INPUT
 
-           IF WS-INPUT(1:3) IS NOT NUMERIC
-              OR WS-INPUT(4:3) IS NOT NUMERIC
-              OR WS-INPUT(7:3) IS NOT NUMERIC
-               MOVE "Quantities must be whole numbers." TO WS-ERROR
-               PERFORM PRINT-ERROR
-               STOP RUN
-           END-IF
+           PERFORM VARYING WS-INDEX FROM 1 BY 1
+               UNTIL WS-INDEX > 6
+               COMPUTE WS-INPUT-START =
+                   ((WS-INDEX - 1) * 3) + 1
+               IF WS-INPUT(WS-INPUT-START:3) IS NOT NUMERIC
+                   MOVE "Quantities must be whole numbers."
+                       TO WS-ERROR
+                   PERFORM PRINT-ERROR
+                   STOP RUN
+               END-IF
 
-           MOVE WS-INPUT(1:3) TO WS-QTY-1
-           MOVE WS-INPUT(4:3) TO WS-QTY-2
-           MOVE WS-INPUT(7:3) TO WS-QTY-3
+               MOVE WS-INPUT(WS-INPUT-START:3)
+                   TO WS-PRODUCT-QTY(WS-INDEX)
+               IF WS-PRODUCT-QTY(WS-INDEX) >
+                   WS-PRODUCT-STOCK(WS-INDEX)
+                   MOVE SPACES TO WS-ERROR
+                   STRING FUNCTION TRIM(
+                       WS-PRODUCT-NAME(WS-INDEX))
+                       DELIMITED BY SIZE
+                       " exceeds available stock."
+                       DELIMITED BY SIZE
+                       INTO WS-ERROR
+                   END-STRING
+                   PERFORM PRINT-ERROR
+                   STOP RUN
+               END-IF
 
-           IF WS-QTY-1 > WS-STOCK-1
-               MOVE "Sunday Set exceeds available stock." TO WS-ERROR
-               PERFORM PRINT-ERROR
-               STOP RUN
-           END-IF
-
-           IF WS-QTY-2 > WS-STOCK-2
-               MOVE "Little Glow exceeds available stock." TO WS-ERROR
-               PERFORM PRINT-ERROR
-               STOP RUN
-           END-IF
-
-           IF WS-QTY-3 > WS-STOCK-3
-               MOVE "Pocketful of Joy exceeds stock." TO WS-ERROR
-               PERFORM PRINT-ERROR
-               STOP RUN
-           END-IF
-
-           COMPUTE WS-SUBTOTAL-1 = WS-QTY-1 * WS-PRICE-1
-           COMPUTE WS-SUBTOTAL-2 = WS-QTY-2 * WS-PRICE-2
-           COMPUTE WS-SUBTOTAL-3 = WS-QTY-3 * WS-PRICE-3
-           COMPUTE WS-SUBTOTAL =
-               WS-SUBTOTAL-1 + WS-SUBTOTAL-2 + WS-SUBTOTAL-3
+               COMPUTE WS-PRODUCT-SUBTOTAL(WS-INDEX) =
+                   WS-PRODUCT-QTY(WS-INDEX) *
+                   WS-PRODUCT-PRICE(WS-INDEX)
+               ADD WS-PRODUCT-SUBTOTAL(WS-INDEX)
+                   TO WS-SUBTOTAL
+           END-PERFORM
 
            IF WS-SUBTOTAL = ZERO
-               MOVE "Add at least one product to the order." TO WS-ERROR
+               MOVE "Add at least one product to the order."
+                   TO WS-ERROR
                PERFORM PRINT-ERROR
                STOP RUN
            END-IF
@@ -76,10 +73,39 @@
 
            COMPUTE WS-TOTAL = WS-SUBTOTAL + WS-SHIPPING
 
-           DISPLAY "OK|" WS-SUBTOTAL-1 "|" WS-SUBTOTAL-2 "|"
-                   WS-SUBTOTAL-3 "|" WS-SUBTOTAL "|" WS-SHIPPING "|"
-                   WS-TOTAL
+           DISPLAY "OK|" WITH NO ADVANCING
+           PERFORM VARYING WS-INDEX FROM 1 BY 1
+               UNTIL WS-INDEX > 6
+               DISPLAY WS-PRODUCT-SUBTOTAL(WS-INDEX) "|"
+                   WITH NO ADVANCING
+           END-PERFORM
+           DISPLAY WS-SUBTOTAL "|" WS-SHIPPING "|" WS-TOTAL
            STOP RUN.
+
+       INITIALIZE-PRODUCTS.
+           INITIALIZE WS-PRODUCT-TABLE
+           MOVE "Kuru Toga Mechanical Pencil"
+               TO WS-PRODUCT-NAME(1)
+           MOVE 20 TO WS-PRODUCT-STOCK(1)
+           MOVE 13500 TO WS-PRODUCT-PRICE(1)
+           MOVE "ORIA Electric Screwdriver (SET)"
+               TO WS-PRODUCT-NAME(2)
+           MOVE 10 TO WS-PRODUCT-STOCK(2)
+           MOVE 99800 TO WS-PRODUCT-PRICE(2)
+           MOVE "FNIRSI HS-02 Soldering Iron"
+               TO WS-PRODUCT-NAME(3)
+           MOVE 10 TO WS-PRODUCT-STOCK(3)
+           MOVE 370000 TO WS-PRODUCT-PRICE(3)
+           MOVE "HIFIMAN HE400SE" TO WS-PRODUCT-NAME(4)
+           MOVE 5 TO WS-PRODUCT-STOCK(4)
+           MOVE 589900 TO WS-PRODUCT-PRICE(4)
+           MOVE "Axial SCX30 K10 RTR" TO WS-PRODUCT-NAME(5)
+           MOVE 5 TO WS-PRODUCT-STOCK(5)
+           MOVE 920000 TO WS-PRODUCT-PRICE(5)
+           MOVE "Arduino UNO Q 4GB" TO WS-PRODUCT-NAME(6)
+           MOVE 5 TO WS-PRODUCT-STOCK(6)
+           MOVE 800000 TO WS-PRODUCT-PRICE(6)
+           .
 
        PRINT-ERROR.
            DISPLAY "ERROR|" WS-ERROR

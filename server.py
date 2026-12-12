@@ -7,44 +7,75 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 COBOL_EXECUTABLE = ROOT / "gift_order"
+COBOL_SOURCE = ROOT / "gift_order.cob"
 
 PRODUCTS = [
     {
-        "id": "sunday-set",
-        "name": "The Sunday Set",
-        "description": "A slower kind of Sunday.",
-        "price": 28000,
-        "stock": 12,
-    },
-    {
-        "id": "little-glow",
-        "name": "Little Glow",
-        "description": "A candle for any occasion.",
-        "price": 22000,
-        "stock": 15,
-    },
-    {
-        "id": "pocketful-of-joy",
-        "name": "Pocketful of Joy",
-        "description": "Small box, big feelings.",
-        "price": 18000,
+        "id": "kuru-toga-mechanical-pencil",
+        "name": "Kuru Toga Mechanical Pencil",
+        "description": "A unique gear rotates the lead as you write, keeping it sharp for a comfortable writing experience.",
+        "price": 13500,
         "stock": 20,
+        "image": "assets/kuru-toga-mechanical-pencil.jpg",
+    },
+    {
+        "id": "oria-electric-screwdriver-set",
+        "name": "ORIA Electric Screwdriver (SET)",
+        "description": "A versatile, precise tool for repair and assembly tasks, particularly with electronics and small devices.",
+        "price": 99800,
+        "stock": 10,
+        "image": "assets/oria-electric-screwdriver-set.jpg",
+    },
+    {
+        "id": "fnirsi-hs-02-intelligent-soldering-iron",
+        "name": "FNIRSI HS-02 Soldering Iron",
+        "description": "Ideal for electronic component repair, jewellery repair, circuit board soldering, and micro soldering.",
+        "price": 370000,
+        "stock": 10,
+        "image": "assets/fnirsi-hs-02-intelligent-soldering-iron.jpg",
+    },
+    {
+        "id": "hifiman-he400se",
+        "name": "HIFIMAN HE400SE",
+        "description": "A go-to model for taking your first step into the world of planar sound.",
+        "price": 589900,
+        "stock": 5,
+        "image": "assets/hifiman-he400se.jpg",
+    },
+    {
+        "id": "axial-scx30-k10-rtr",
+        "name": "Axial SCX30 K10 RTR",
+        "description": "Conveniently small yet high-performance, whether you're adventuring indoors or on outdoor trails.",
+        "price": 920000,
+        "stock": 5,
+        "image": "assets/axial-scx30-k10-rtr.jpg",
+    },
+    {
+        "id": "arduino-uno-q-4gb",
+        "name": "Arduino UNO Q 4GB",
+        "description": 'The UNO Q 4GB features a unique "Split-Processing" design that allows you to manage tasks where they belong.',
+        "price": 800000,
+        "stock": 5,
+        "image": "assets/arduino-uno-q-4gb.avif",
     },
 ]
 
 
 def ensure_cobol_backend():
-    if COBOL_EXECUTABLE.exists():
+    if (
+        COBOL_EXECUTABLE.exists()
+        and COBOL_EXECUTABLE.stat().st_mtime >= COBOL_SOURCE.stat().st_mtime
+    ):
         return
     subprocess.run(
-        ["cobc", "-x", "-o", str(COBOL_EXECUTABLE), str(ROOT / "gift_order.cob")],
+        ["cobc", "-x", "-o", str(COBOL_EXECUTABLE), str(COBOL_SOURCE)],
         cwd=ROOT,
         check=True,
     )
 
 
 def calculate_order(items):
-    quantities = {"sunday-set": 0, "little-glow": 0, "pocketful-of-joy": 0}
+    quantities = {product["id"]: 0 for product in PRODUCTS}
 
     if not isinstance(items, list):
         raise ValueError("Items must be a list.")
@@ -60,11 +91,9 @@ def calculate_order(items):
             raise ValueError("Quantities must be zero or a positive whole number.")
         quantities[product_id] = quantity
 
-    cobol_input = (
-        f"{quantities['sunday-set']:03d}"
-        f"{quantities['little-glow']:03d}"
-        f"{quantities['pocketful-of-joy']:03d}\n"
-    )
+    cobol_input = "".join(
+        f"{quantities[product['id']]:03d}" for product in PRODUCTS
+    ) + "\n"
 
     result = subprocess.run(
         [str(COBOL_EXECUTABLE)],
@@ -77,10 +106,13 @@ def calculate_order(items):
     fields = result.stdout.strip().split("|")
     if fields[0] == "ERROR":
         raise ValueError(fields[1].strip())
-    if fields[0] != "OK" or len(fields) != 7:
+    if fields[0] != "OK" or len(fields) != len(PRODUCTS) + 4:
         raise RuntimeError("COBOL returned an invalid result.")
 
-    subtotals = [int(fields[index]) for index in range(1, 4)]
+    subtotals = [
+        int(fields[index]) for index in range(1, len(PRODUCTS) + 1)
+    ]
+    subtotal_index = len(PRODUCTS) + 1
     return {
         "items": [
             {
@@ -94,9 +126,9 @@ def calculate_order(items):
             for index, product in enumerate(PRODUCTS)
             if quantities[product["id"]] > 0
         ],
-        "subtotal": int(fields[4]),
-        "shipping": int(fields[5]),
-        "total": int(fields[6]),
+        "subtotal": int(fields[subtotal_index]),
+        "shipping": int(fields[subtotal_index + 1]),
+        "total": int(fields[subtotal_index + 2]),
     }
 
 
@@ -133,6 +165,7 @@ class GiftServerHandler(BaseHTTPRequestHandler):
             ".js": "text/javascript",
             ".cob": "text/plain",
             ".jpg": "image/jpeg",
+            ".avif": "image/avif",
         }
         body = file_path.read_bytes()
         self.send_response(200)

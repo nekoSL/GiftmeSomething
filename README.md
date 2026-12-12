@@ -14,7 +14,9 @@ validation and calculations.
 Click a product image to view its details and add it to your bag. Quantities can
 also be adjusted on each product card or with the `−` and `+` controls in the
 shopping bag. Changes are checked against available stock, and the bag requests
-an updated order calculation from `/api/order`.
+an updated order calculation from `/api/order`. After a successful calculation, Place order shows the GCash payment QR image
+at `assets/payment-qr.jpg` and the amount due. Payment is not verified
+automatically.
 
 ## API
 
@@ -22,15 +24,20 @@ The storefront is served by a Python `http.server` application in `server.py`.
 It also provides JSON endpoints:
 
 - `GET /api/products` returns the product catalog, including names,
-  descriptions, prices, and available stock. Prices are integer centavo values.
+  descriptions, image paths, prices, and available stock. Prices are integer
+  centavo values.
 - `POST /api/order` accepts an `items` array containing a product `id` and
   a whole-number `quantity`, for example:
 
   ```json
   {
     "items": [
-      { "id": "sunday-set", "quantity": 1 },
-      { "id": "little-glow", "quantity": 2 }
+      { "id": "kuru-toga-mechanical-pencil", "quantity": 1 },
+      { "id": "oria-electric-screwdriver-set", "quantity": 1 },
+      { "id": "fnirsi-hs-02-intelligent-soldering-iron", "quantity": 1 },
+      { "id": "hifiman-he400se", "quantity": 1 },
+      { "id": "axial-scx30-k10-rtr", "quantity": 1 },
+      { "id": "arduino-uno-q-4gb", "quantity": 1 }
     ]
   }
   ```
@@ -44,8 +51,8 @@ quantities, quantities above stock, empty orders, or malformed JSON.
 ## COBOL calculation
 
 `gift_order.cob` is the calculation engine. The Python server compiles it to the
-`gift_order` executable automatically at startup when needed. It receives three
-fixed-width quantities: Sunday Set, Little Glow, and Pocketful of Joy.
+`gift_order` executable automatically at startup when needed. It receives an
+eighteen-digit input line with one three-digit, fixed-width quantity per product.
 
 COBOL checks that the quantities are numeric and in stock, rejects an empty
 order, calculates each line subtotal, and computes shipping. Orders with a
@@ -58,7 +65,7 @@ shipping. COBOL prints either an `OK|...` or `ERROR|...` pipe-delimited result.
    product popup and shopping bag controls.
 2. When the shopping bag is opened, its quantities change, or an order is
    placed, the browser sends the full cart to `POST /api/order`.
-3. `server.py` checks the JSON structure and converts the three product
+3. `server.py` checks the JSON structure and converts the product
    quantities into the fixed-width input expected by COBOL.
 4. The server starts the compiled COBOL executable and passes the quantities over
    standard input.
@@ -66,3 +73,11 @@ shipping. COBOL prints either an `OK|...` or `ERROR|...` pipe-delimited result.
    standard output.
 6. Python parses that result, turns it into the catalog's item data and
    order summary, and returns it to the browser as JSON.
+
+## Tests
+
+Run the checkout tests with:
+
+```sh
+python3 -m unittest -v test_server
+```
