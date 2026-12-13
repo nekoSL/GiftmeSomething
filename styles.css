@@ -383,8 +383,30 @@ h1, h2, h3, p { margin-top: 0; }
 .payment-order strong { font-size: 13px; letter-spacing: .08em; }
 .payment-amount { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 15px; border: 1px solid var(--line); font-size: 11px; }
 .payment-amount strong { font-size: 17px; }
+.payment-receipt { margin-top: 10px; border: 1px solid var(--line); }
+.payment-receipt-heading { display: flex; justify-content: space-between; gap: 12px; padding: 11px 15px; border-bottom: 1px solid var(--line); font-size: 10px; }
+.payment-receipt-heading span { color: var(--muted); }
+.payment-receipt-items { padding: 4px 15px; }
+.payment-receipt-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 8px 0; font-size: 10px; }
+.payment-receipt-item + .payment-receipt-item { border-top: 1px solid var(--line); }
+.payment-receipt-item div { display: flex; flex-direction: column; gap: 3px; }
+.payment-receipt-item div span { color: var(--muted); font-size: 9px; }
+.payment-receipt-totals { border-top: 1px solid var(--line); padding: 7px 15px; }
+.payment-receipt-totals div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; color: var(--muted); font-size: 10px; }
+.payment-receipt-totals div:last-child { margin-top: 3px; border-top: 1px solid var(--line); padding-top: 8px; color: var(--ink); font-size: 12px; }
 .payment-dialog-note { margin: 13px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
-.payment-dialog-done { width: 100%; margin-top: 17px; border: 0; cursor: pointer; }
+.payment-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 17px; }
+.payment-dialog-actions .button { width: 100%; border: 0; cursor: pointer; }
+.payment-dialog-print { border: 1px solid var(--line) !important; background: var(--surface); }
+.payment-dialog-done { margin: 0; }
+
+@media print {
+  body > *:not(.payment-dialog) { display: none !important; }
+  .payment-dialog { position: static; width: 100%; max-height: none; border: 0; box-shadow: none; }
+  .payment-dialog-header, .payment-qr, .payment-order, .payment-amount,
+  .payment-dialog-note, .payment-dialog-actions { display: none !important; }
+  .payment-receipt { margin-top: 0; }
+}
 
 .bag-overlay {
   position: fixed;

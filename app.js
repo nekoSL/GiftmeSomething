@@ -240,6 +240,12 @@ const placeOrderButton = document.querySelector("[data-place-order]");
 const paymentDialog = document.querySelector("[data-payment-dialog]");
 const paymentOrderId = document.querySelector("[data-payment-order-id]");
 const paymentTotal = document.querySelector("[data-payment-total]");
+const paymentDate = document.querySelector("[data-payment-date]");
+const paymentReceiptItems = document.querySelector("[data-payment-receipt-items]");
+const paymentSubtotal = document.querySelector("[data-payment-subtotal]");
+const paymentShipping = document.querySelector("[data-payment-shipping]");
+const paymentReceiptTotal = document.querySelector("[data-payment-receipt-total]");
+const paymentPrint = document.querySelector("[data-payment-print]");
 const paymentCloseButtons = document.querySelectorAll("[data-payment-close]");
 const productDialog = document.querySelector("[data-product-dialog]");
 const productDialogVisual = document.querySelector("[data-dialog-visual]");
@@ -482,6 +488,37 @@ paymentDialog.addEventListener("click", (event) => {
   if (event.target === paymentDialog) paymentDialog.close();
 });
 paymentDialog.addEventListener("close", () => placeOrderButton.focus());
+paymentPrint.addEventListener("click", () => window.print());
+
+function renderPaymentReceipt(order) {
+  paymentReceiptItems.replaceChildren();
+
+  order.items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "payment-receipt-item";
+
+    const details = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+    const quantity = document.createElement("span");
+    quantity.textContent = `${item.quantity} × ${formatMoney(item.unitPrice)}`;
+    details.append(name, quantity);
+
+    const subtotal = document.createElement("strong");
+    subtotal.textContent = formatMoney(item.subtotal);
+    row.append(details, subtotal);
+    paymentReceiptItems.append(row);
+  });
+
+  paymentDate.textContent = new Intl.DateTimeFormat("en-PH", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+  }).format(new Date());
+  paymentSubtotal.textContent = formatMoney(order.subtotal);
+  paymentShipping.textContent = formatMoney(order.shipping);
+  paymentReceiptTotal.textContent = formatMoney(order.total);
+}
 
 placeOrderButton.addEventListener("click", async () => {
   placeOrderButton.disabled = true;
@@ -497,6 +534,7 @@ placeOrderButton.addEventListener("click", async () => {
 
     paymentOrderId.textContent = order.orderId;
     paymentTotal.textContent = formatMoney(order.total);
+    renderPaymentReceipt(order);
     paymentDialog.showModal();
     paymentCloseButtons[0].focus();
   } catch (error) {

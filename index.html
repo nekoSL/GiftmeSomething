@@ -437,12 +437,27 @@
         <span>Amount due</span>
         <strong data-payment-total></strong>
       </div>
+      <section class="payment-receipt" aria-label="Order receipt">
+        <div class="payment-receipt-heading">
+          <strong>Receipt</strong>
+          <span data-payment-date></span>
+        </div>
+        <div class="payment-receipt-items" data-payment-receipt-items></div>
+        <div class="payment-receipt-totals">
+          <div><span>Subtotal</span><strong data-payment-subtotal>₱0.00</strong></div>
+          <div><span>Shipping</span><strong data-payment-shipping>₱0.00</strong></div>
+          <div><span>Total</span><strong data-payment-receipt-total>₱0.00</strong></div>
+        </div>
+      </section>
       <p class="payment-dialog-note" id="payment-dialog-note">
         Payment is not confirmed automatically. Please contact the seller after sending your payment.
       </p>
-      <button type="button" class="button button-dark payment-dialog-done" data-payment-close>
-        Back to bag
-      </button>
+      <div class="payment-dialog-actions">
+        <button type="button" class="button payment-dialog-print" data-payment-print>Print receipt</button>
+        <button type="button" class="button button-dark payment-dialog-done" data-payment-close>
+          Back to bag
+        </button>
+      </div>
     </dialog>
 
     <div class="bag-overlay" data-bag-overlay hidden></div>
