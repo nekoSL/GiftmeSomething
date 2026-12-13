@@ -10,6 +10,10 @@ class OrderTests(unittest.TestCase):
     def setUpClass(cls):
         server.ensure_cobol_backend()
 
+    def test_order_id_has_storefront_format(self):
+        order_id = server.generate_order_id()
+        self.assertRegex(order_id, r"^GMS-[0-9A-F]{8}$")
+
     def test_catalog_product_order_is_calculated(self):
         order = server.calculate_order(
             [{"id": product["id"], "quantity": 1} for product in server.PRODUCTS]

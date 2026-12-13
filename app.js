@@ -238,6 +238,7 @@ const bagSummary = document.querySelector("[data-bag-summary]");
 const bagResult = document.querySelector("[data-bag-result]");
 const placeOrderButton = document.querySelector("[data-place-order]");
 const paymentDialog = document.querySelector("[data-payment-dialog]");
+const paymentOrderId = document.querySelector("[data-payment-order-id]");
 const paymentTotal = document.querySelector("[data-payment-total]");
 const paymentCloseButtons = document.querySelectorAll("[data-payment-close]");
 const productDialog = document.querySelector("[data-product-dialog]");
@@ -494,6 +495,7 @@ placeOrderButton.addEventListener("click", async () => {
       return;
     }
 
+    paymentOrderId.textContent = order.orderId;
     paymentTotal.textContent = formatMoney(order.total);
     paymentDialog.showModal();
     paymentCloseButtons[0].focus();

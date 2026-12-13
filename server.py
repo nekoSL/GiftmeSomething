@@ -1,5 +1,6 @@
 import json
 import subprocess
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -8,6 +9,10 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent
 COBOL_EXECUTABLE = ROOT / "gift_order"
 COBOL_SOURCE = ROOT / "gift_order.cob"
+
+
+def generate_order_id():
+    return f"GMS-{uuid.uuid4().hex[:8].upper()}"
 
 PRODUCTS = [
     {
@@ -191,6 +196,7 @@ class GiftServerHandler(BaseHTTPRequestHandler):
             content_length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(content_length))
             result = calculate_order(body.get("items"))
+            result["orderId"] = generate_order_id()
             self.send_json(200, {"ok": True, "order": result})
         except json.JSONDecodeError:
             self.send_json(400, {"ok": False, "error": "Invalid JSON."})
