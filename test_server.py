@@ -106,6 +106,34 @@ class OrderTests(unittest.TestCase):
         self.assertEqual(order["shipping"], 0)
         self.assertEqual(order["total"], 78000000)
 
+    def test_receipt_data_is_included_in_calculated_order(self):
+        order = server.calculate_order(
+            [{"id": "kuru-toga-mechanical-pencil", "quantity": 2}]
+        )
+
+        self.assertEqual(len(order["items"]), 1)
+        self.assertEqual(order["items"][0]["quantity"], 2)
+        self.assertEqual(order["items"][0]["unitPrice"], 13500)
+        self.assertEqual(order["items"][0]["subtotal"], 27000)
+        self.assertEqual(order["subtotal"], 27000)
+        self.assertEqual(order["shipping"], 5000)
+        self.assertEqual(order["total"], 32000)
+
+    def test_checkout_receipt_markup_and_print_action_exist(self):
+        markup = (Path(__file__).parent / "index.html").read_text()
+        script = (Path(__file__).parent / "app.js").read_text()
+
+        for data_attribute in (
+            "data-payment-receipt-items",
+            "data-payment-subtotal",
+            "data-payment-shipping",
+            "data-payment-receipt-total",
+            "data-payment-print",
+        ):
+            self.assertIn(data_attribute, markup)
+        self.assertIn("renderPaymentReceipt(order)", script)
+        self.assertIn("window.print()", script)
+
 
 if __name__ == "__main__":
     unittest.main()
